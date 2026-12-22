@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="km" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Nami VPN Internet — រីករាយបុណ្យណូអែល 🎄</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Kantumruy Pro & Noto Sans Khmer -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            khmer: ['"Kantumruy Pro"', '"Noto Sans Khmer"', 'sans-serif'],
+            num: ['"Plus Jakarta Sans"', '"Kantumruy Pro"', 'sans-serif'],
+          },
+          colors: {
+            pineDeep: '#071410',
+            pineMid: '#0c1f19',
+            ruby: '#e63946',
+            rubyDark: '#b91c1c',
+            gold: '#f4c430',
+            goldSoft: '#fde08d',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Global anti-zoom & touch ergonomics */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html {
+      touch-action: pan-x pan-y;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      background-color: #071410;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      touch-action: pan-x pan-y;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      background-color: #071410;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(230, 57, 70, 0.22), transparent 44%),
+        radial-gradient(circle at 88% 12%, rgba(244, 196, 48, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.12), transparent 52%),
+        linear-gradient(180deg, #071410 0%, #0c1f19 52%, #071410 100%);
+      color: #f8fafc;
+      font-family: 'Kantumruy Pro', 'Noto Sans Khmer', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: rgba(12, 31, 25, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(244, 196, 48, 0.18);
+      box-shadow: 0 18px 42px rgba(2, 10, 7, 0.62);
+    }
+
+    .glass-card-highlight {
+      background: linear-gradient(155deg, rgba(230, 57, 70, 0.18), rgba(12, 31, 25, 0.86) 52%, rgba(244, 196, 48, 0.12));
+      border: 1px solid rgba(244, 196, 48, 0.42);
+    }
+
+    .ruby-glow {
+      box-shadow: 0 0 24px rgba(230, 57, 70, 0.34);
+    }
+
+    .gold-glow {
+      box-shadow: 0 0 24px rgba(244, 196, 48, 0.28);
+    }
+
+    @keyframes festivePulse {
+      0%, 100% {
+        box-shadow: 0 0 16px rgba(230, 57, 70, 0.32), inset 0 0 10px rgba(244, 196, 48, 0.18);
+      }
+      50% {
+        box-shadow: 0 0 26px rgba(244, 196, 48, 0.45), inset 0 0 16px rgba(230, 57, 70, 0.25);
+      }
+    }
+
+    .christmas-banner {
+      animation: festivePulse 2.8s ease-in-out infinite;
+    }
+
+    .num-tabular {
+      font-family: 'Plus Jakarta Sans', 'Kantumruy Pro', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Falling Snow Canvas */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #071410;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #e63946, #f4c430);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-ruby selection:text-white pb-12">
+
+  <!-- 60fps Falling Snow Overlay (pointer-events: none) -->
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200 px-4 py-3 rounded-2xl bg-[#0c1f19]/95 border border-gold/60 text-goldSoft text-sm font-bold shadow-2xl flex items-center gap-2 whitespace-nowrap">
+    <span id="toastText">ជោគជ័យ</span>
+  </div>
+
+  <!-- Main Container -->
+  <div class="relative z-20 max-w-xl md:max-w-3xl mx-auto px-4 pt-4 sm:pt-6 space-y-5">
+
+    <!-- 1. Header & Brand Identity -->
+    <header class="glass-card glass-card-highlight rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+      <!-- Festive Christmas Badge -->
+      <div class="christmas-banner mb-4 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-ruby/30 via-pineMid/70 to-gold/25 border border-gold/50 flex items-center justify-center text-center">
+        <span class="text-sm sm:text-base font-extrabold text-white tracking-wide drop-shadow-[0_0_8px_rgba(244,196,48,0.65)]">
+          🎄 រីករាយបុណ្យណូអែល 🎄
+        </span>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 text-xs font-bold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>ដំណើរការ 24/7 • VIP Server</span>
+        </div>
+        <span class="text-xs font-bold text-goldSoft bg-[#071410]/85 border border-gold/25 px-3 py-1.5 rounded-full">
+          @sovannhai1
+        </span>
+      </div>
+
+      <!-- Brand Logo + Title + Verified Checkmark -->
+      <div class="flex items-center gap-4">
+        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-ruby/35 via-[#0c1f19] to-gold/25 border border-gold/50 flex items-center justify-center shrink-0 overflow-hidden gold-glow">
+          <svg class="w-11 h-11 sm:w-12 sm:h-12" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 6L52 14V30C52 43.5 43.4 54.6 32 58C20.6 54.6 12 43.5 12 30V14L32 6Z" fill="url(#xmasShield)" stroke="#f4c430" stroke-width="2.5"/>
+            <path d="M35 18L22 34H32L29 46L42 30H32L35 18Z" fill="#fde08d" stroke="#ffffff" stroke-width="1"/>
+            <defs>
+              <linearGradient id="xmasShield" x1="12" y1="6" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#e63946" stop-opacity="0.55"/>
+                <stop offset="1" stop-color="#071410" stop-opacity="0.95"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight truncate">
+              Nami VPN Internet
+            </h1>
+            <span title="ហាងផ្លូវការ" class="inline-flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-tr from-gold to-amber-300 text-[#071410] shrink-0 shadow-md gold-glow">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-emerald-100/85 mt-1 leading-relaxed">
+            សេវាកម្មអ៊ីនធឺណិត VPN ល្បឿនលឿន Ping ទាប តម្លៃសមរម្យ
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Highlights -->
+      <div class="mt-4 pt-3.5 border-t border-gold/15 grid grid-cols-3 gap-2 text-center">
+        <div class="rounded-xl bg-[#071410]/70 py-2 px-1.5 border border-gold/20">
+          <div class="text-xs sm:text-sm font-extrabold text-goldSoft">Unlimited</div>
+          <div class="text-[11px] text-emerald-100/70">គ្មានដែនកំណត់</div>
+        </div>
+        <div class="rounded-xl bg-[#071410]/70 py-2 px-1.5 border border-ruby/30">
+          <div class="text-xs sm:text-sm font-extrabold text-rose-300 num-tabular">Low Ping</div>
+          <div class="text-[11px] text-emerald-100/70">លេងហ្គេមរលូន</div>
+        </div>
+        <div class="rounded-xl bg-[#071410]/70 py-2 px-1.5 border border-emerald-400/25">
+          <div class="text-xs sm:text-sm font-extrabold text-emerald-300">Fast VIP</div>
+          <div class="text-[11px] text-emerald-100/70">iOS • Android • PC</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. Network Filter Tabs -->
+    <section aria-label="ជ្រើសរើសប្រព័ន្ធបណ្ដាញ">
+      <div class="flex items-center justify-between mb-2.5 px-1">
+        <h2 class="text-sm sm:text-base font-bold text-emerald-50">ជ្រើសរើសប្រព័ន្ធបណ្ដាញ</h2>
+        <span class="text-xs text-goldSoft/90 font-semibold" id="packageCountBadge">12 កញ្ចប់</span>
+      </div>
+
+      <div class="glass-card rounded-2xl p-1.5 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+        <button
+          type="button"
+          data-carrier="all"
+          class="carrier-tab py-3 px-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-gradient-to-r from-ruby to-rubyDark text-white shadow-lg ruby-glow"
+        >
+          <span>ទាំងអស់</span>
+        </button>
+
+        <button
+          type="button"
+          data-carrier="Metfone"
+          class="carrier-tab py-3 px-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 text-emerald-100/80 hover:bg-gold/10"
+        >
+          <span class="w-2.5 h-2.5 rounded-full bg-ruby"></span>
+          <span>Metfone</span>
+        </button>
+
+        <button
+          type="button"
+          data-carrier="Cellcard"
+          class="carrier-tab py-3 px-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 text-emerald-100/80 hover:bg-gold/10"
+        >
+          <span class="w-2.5 h-2.5 rounded-full bg-gold"></span>
+          <span>Cellcard</span>
+        </button>
+
+        <button
+          type="button"
+          data-carrier="Smart"
+          class="carrier-tab py-3 px-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 text-emerald-100/80 hover:bg-gold/10"
+        >
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span>Smart (Android ប៉ុណ្ណោះ)</span>
+        </button>
+      </div>
+
+      <!-- Amber/Gold Notice Banner (Shown for "all" and "Smart") -->
+      <div
+        id="smartNoticeBanner"
+        class="mt-3 rounded-2xl p-3.5 sm:p-4 border border-gold/55 bg-gold/15 text-goldSoft transition-all duration-200"
+        role="note"
+      >
+        <p class="text-xs sm:text-sm leading-relaxed font-semibold">
+          ⚠️ បញ្ជាក់៖ បណ្ដាញ Smart ដាក់បានតែ Android តែប៉ុណ្ណោះ! ចំណែក Metfone និង Cellcard ដាក់បានទាំងអស់ (Android / iOS / PC)។
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. Packages Grid -->
+    <section id="packagesContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-4" aria-label="កញ្ចប់ VPN"></section>
+
+    <!-- 4. Footer & Quick Support -->
+    <footer class="glass-card rounded-3xl p-5 text-center space-y-3.5">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ruby/20 border border-ruby/45 text-rose-200 text-xs font-bold">
+        <span>🎄 ជំនួយការបច្ចេកទេស 24/7 Support</span>
+      </div>
+      <p class="text-xs sm:text-sm text-emerald-100/85">
+        ចង់បើកប្រើ VPN ឬសាកសួរព័ត៌មានបន្ថែម សូមទាក់ទងមកកាន់ Telegram ផ្លូវការ៖
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <a
+          href="https://t.me/namishop168"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-ruby to-rubyDark text-white font-extrabold text-sm hover:opacity-95 active:scale-95 transition ruby-glow"
+        >
+          <span>ចូល Telegram Group</span>
+        </a>
+        <a
+          href="https://vip.anajakvip.shop/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-gold/25 to-amber-500/20 hover:from-gold/35 hover:to-amber-500/30 border border-gold/60 text-goldSoft font-extrabold text-sm active:scale-95 transition gold-glow"
+        >
+          <span>🔐 កន្លែងដាក់ key</span>
+        </a>
+      </div>
+      <div class="pt-2 border-t border-gold/10 text-[11px] text-emerald-200/55">
+        © 2026 Nami VPN Internet • @sovannhai1 • 🎄 រីករាយបុណ្យណូអែល 🎄
+      </div>
+    </footer>
+  </div>
+
+  <!-- Auto-opening Welcome Popup Modal -->
+  <div id="tgGroupModal" onclick="if(event.target === this) closeWelcomeModal();" class="fixed inset-0 z-50 flex items-center justify-center bg-[#030a07]/85 backdrop-blur-md p-4 transition-opacity duration-200" aria-modal="true" role="dialog" aria-labelledby="tgGroupModalTitle">
+    <div class="modal-card glass-card glass-card-highlight w-full max-w-sm rounded-3xl p-6 text-center relative space-y-4 border border-gold/50 gold-glow">
+      <button
+        type="button"
+        id="closeTgGroupModalX"
+        onclick="closeWelcomeModal()"
+        aria-label="បិទ"
+        class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-gold/15 hover:bg-gold/25 text-white flex items-center justify-center text-sm font-bold cursor-pointer pointer-events-auto transition"
+      >
+        ✕
+      </button>
+
+      <div class="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-ruby/35 via-pineMid to-gold/25 border border-gold/55 flex items-center justify-center ruby-glow">
+        <span class="text-3xl leading-none">🎄</span>
+      </div>
+
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ruby/25 border border-gold/45 text-goldSoft text-[11px] font-extrabold">
+          <span>🎄 រីករាយបុណ្យណូអែល 🎄</span>
+        </div>
+        <h3 id="tgGroupModalTitle" class="text-lg sm:text-xl font-extrabold text-white leading-snug">
+          ចូលមើលរបៀបដាក់
+        </h3>
+        <p class="text-xs sm:text-sm text-emerald-100/85 leading-relaxed">
+          ចុចខាងក្រោមដើម្បីចូលមើលវីដេអូ និងការណែនាំរបៀបដាក់ប្រើប្រាស់ VPN យ៉ាងងាយស្រួល!
+        </p>
+      </div>
+
+      <div class="space-y-2.5 pt-1">
+        <a
+          href="https://t.me/namishop168"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-ruby to-rubyDark text-white font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg ruby-glow hover:opacity-95 active:scale-95 transition"
+        >
+          <span>📖 ចូលមើលរបៀបដាក់</span>
+        </a>
+        <a
+          href="https://vip.anajakvip.shop/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-gold/25 via-amber-500/20 to-ruby/25 hover:from-gold/35 hover:to-ruby/35 border border-gold/65 text-goldSoft font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg gold-glow active:scale-95 transition"
+        >
+          <span>🔐 កន្លែងដាក់ key</span>
+        </a>
+        <button
+          type="button"
+          id="dismissTgGroupBtn"
+          onclick="closeWelcomeModal()"
+          class="relative z-10 w-full py-3 px-4 rounded-2xl bg-[#071410]/90 hover:bg-emerald-900/40 border border-gold/25 text-emerald-100 hover:text-white font-bold text-sm cursor-pointer pointer-events-auto active:scale-95 transition"
+        >
+          បន្តទៅគេហទំព័រ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Telegram Order Modal -->
+  <div id="orderModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-[#030a07]/85 backdrop-blur-md p-0 sm:p-4" aria-hidden="true">
+    <div class="modal-card glass-card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 border-t sm:border border-gold/45 space-y-4 max-h-[92dvh] overflow-y-auto gold-glow">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-gold uppercase tracking-wider">បញ្ជាក់ការបញ្ជាទិញ</span>
+          <h3 class="text-lg font-extrabold text-white">ព័ត៌មានកញ្ចប់ដែលបានជ្រើស</h3>
+        </div>
+        <button type="button" id="closeOrderModalBtn" class="w-9 h-9 rounded-full bg-gold/15 hover:bg-gold/25 text-white flex items-center justify-center text-lg font-bold">
+          ✕
+        </button>
+      </div>
+
+      <div id="orderSummaryCard" class="rounded-2xl bg-[#071410]/85 border border-gold/20 p-4 space-y-2.5"></div>
+
+      <div>
+        <label class="block text-xs font-bold text-emerald-100 mb-2">ជ្រើសរើសប្រភេទឧបករណ៍របស់អ្នក</label>
+        <div class="grid grid-cols-3 gap-2" id="deviceSelector">
+          <button type="button" data-device="Android" class="device-btn py-2.5 px-2 rounded-xl text-xs font-extrabold border border-gold bg-gold/20 text-goldSoft transition">
+            🤖 Android
+          </button>
+          <button type="button" data-device="iOS" class="device-btn py-2.5 px-2 rounded-xl text-xs font-extrabold border border-gold/20 bg-[#071410]/80 text-emerald-100 transition">
+             iOS
+          </button>
+          <button type="button" data-device="PC" class="device-btn py-2.5 px-2 rounded-xl text-xs font-extrabold border border-gold/20 bg-[#071410]/80 text-emerald-100 transition">
+            💻 PC
+          </button>
+        </div>
+        <p id="smartDeviceWarning" class="hidden mt-2 text-xs font-bold text-goldSoft bg-ruby/25 border border-gold/50 rounded-xl px-3 py-2">
+          ⚠️ បណ្ដាញ Smart ដាក់បានតែ Android តែប៉ុណ្ណោះ
+        </p>
+      </div>
+
+      <div class="space-y-2.5 pt-1">
+        <a
+          id="confirmTelegramOrderBtn"
+          href="https://t.me/sovannhai1"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-ruby to-rubyDark text-white font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg ruby-glow hover:opacity-95 active:scale-95 transition"
+        >
+          <span>✈️ បញ្ជាទិញតាម Telegram (@sovannhai1)</span>
+        </a>
+        <button
+          type="button"
+          id="copyOrderDetailsBtn"
+          class="w-full py-3 px-4 rounded-2xl bg-[#071410] hover:bg-gold/15 border border-gold/35 text-goldSoft font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition"
+        >
+          <span>📋 ចម្លងព័ត៌មានបញ្ជាទិញ</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Global close function for the Welcome Popup Modal
+    window.closeWelcomeModal = function () {
+      var modal = document.getElementById('tgGroupModal');
+      if (!modal) return;
+      modal.style.display = 'none';
+      modal.style.pointerEvents = 'none';
+      modal.setAttribute('aria-hidden', 'true');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    (function () {
+      var TELEGRAM_USERNAME = 'sovannhai1';
+      var SHOP_NAME = 'Nami VPN Internet';
+
+      var CARRIERS = [
+        { key: 'Metfone', label: 'Metfone • មិត្តហ្វូន', badgeClass: 'bg-ruby/20 text-rose-200 border-ruby/45' },
+        { key: 'Cellcard', label: 'Cellcard • សែលកាត', badgeClass: 'bg-gold/20 text-goldSoft border-gold/45' },
+        { key: 'Smart', label: 'Smart • ស្មាត', badgeClass: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/45' }
+      ];
+
+      var COMMON_FEATURES = [
+        'ល្បឿនលឿន គ្មានដែនកំណត់',
+        'មើល YouTube / TikTok រលូន',
+        'លេងហ្គេម Ping ទាប',
+        'លេងដោយមិនត្រូវការបញ្ចូលលុយទូរស័ព្ទ'
+      ];
+
+      var BASE_PLANS = [
+        {
+          id: '7d',
+          duration: '7ថ្ងៃ',
+          price: '$0.75',
+          badge: 'ចំនួនមានកំណត់',
+          highlight: false,
+          features: COMMON_FEATURES
+        },
+        {
+          id: '15d',
+          duration: '15ថ្ងៃ',
+          price: '$1.00',
+          badge: '',
+          highlight: false,
+          features: COMMON_FEATURES
+        },
+        {
+          id: '30d',
+          duration: '30ថ្ងៃ',
+          price: '$2.00',
+          badge: 'ពេលនិយម',
+          highlight: true,
+          features: COMMON_FEATURES
+        },
+        {
+          id: '60d',
+          duration: '60ថ្ងៃ',
+          price: '$4.00',
+          badge: 'ល្អខ្លាំង',
+          highlight: true,
+          features: COMMON_FEATURES
+        }
+      ];
+
+      var PACKAGES = [];
+      CARRIERS.forEach(function (carrier) {
+        BASE_PLANS.forEach(function (plan) {
+          PACKAGES.push({
+            id: carrier.key.toLowerCase() + '-' + plan.id,
+            carrier: carrier.key,
+            carrierLabel: carrier.label,
+            carrierBadgeClass: carrier.badgeClass,
+            duration: plan.duration,
+            price: plan.price,
+            badge: plan.badge,
+            highlight: plan.highlight,
+            features: plan.features
+          });
+        });
+      });
+
+      var selectedCarrierFilter = 'all';
+      var activeOrderPkg = null;
+      var selectedDevice = 'Android';
+      var toastTimer = null;
+
+      function showToast(msg) {
+        var box = document.getElementById('toastBox');
+        var txt = document.getElementById('toastText');
+        if (!box || !txt) return;
+        txt.textContent = msg;
+        box.classList.remove('opacity-0', 'translate-y-3');
+        box.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          box.classList.remove('opacity-100', 'translate-y-0');
+          box.classList.add('opacity-0', 'translate-y-3');
+        }, 2300);
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function copyToClipboard(text, successMsg) {
+        try {
+          var temp = document.createElement('textarea');
+          temp.value = text;
+          temp.setAttribute('readonly', '');
+          temp.style.position = 'fixed';
+          temp.style.opacity = '0';
+          document.body.appendChild(temp);
+          temp.select();
+          temp.setSelectionRange(0, temp.value.length);
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+          showToast(successMsg);
+        } catch (err) {
+          showToast('⚠️ មិនអាចចម្លងបានទេ');
+        }
+      }
+
+      function updateSmartNoticeBanner() {
+        var banner = document.getElementById('smartNoticeBanner');
+        if (!banner) return;
+        if (selectedCarrierFilter === 'Smart') {
+          banner.className = 'mt-3 rounded-2xl p-3.5 sm:p-4 border border-gold/70 bg-gold/20 text-goldSoft gold-glow transition-all duration-200';
+        } else if (selectedCarrierFilter === 'all') {
+          banner.className = 'mt-3 rounded-2xl p-3.5 sm:p-4 border border-gold/45 bg-gold/15 text-goldSoft transition-all duration-200';
+        } else {
+          banner.className = 'hidden mt-3 rounded-2xl p-3.5 sm:p-4 border transition-all duration-200';
+        }
+      }
+
+      function renderPackages() {
+        var container = document.getElementById('packagesContainer');
+        var filtered = selectedCarrierFilter === 'all'
+          ? PACKAGES
+          : PACKAGES.filter(function (p) { return p.carrier === selectedCarrierFilter; });
+
+        var countEl = document.getElementById('packageCountBadge');
+        if (countEl) countEl.textContent = filtered.length + ' កញ្ចប់';
+
+        updateSmartNoticeBanner();
+
+        container.innerHTML = filtered.map(function (pkg) {
+          var isSmart = pkg.carrier === 'Smart';
+          var deviceBadgeHtml = isSmart
+            ? '<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-ruby/20 border border-gold/45 text-goldSoft text-[11px] font-extrabold mb-3"><span>📱 ដាក់បានតែ Android តែប៉ុណ្ណោះ</span></div>'
+            : '<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 text-[11px] font-bold mb-3"><span>📱 ដាក់បានទាំងអស់: Android / iOS / PC</span></div>';
+
+          var cardBorderClass = pkg.highlight
+            ? 'border-gold/55 gold-glow'
+            : 'border-gold/20 hover:border-gold/45';
+
+          var badgeHtml = pkg.badge
+            ? '<div class="inline-block px-2.5 py-0.5 rounded-lg bg-gold/20 border border-gold/45 text-goldSoft text-[11px] font-extrabold mb-2">★ ' + escapeHtml(pkg.badge) + '</div>'
+            : '';
+
+          var featuresHtml = pkg.features.map(function (feat) {
+            return '<li class="flex items-start gap-2 text-xs sm:text-sm text-emerald-50/90">' +
+              '<span class="text-gold font-bold mt-0.5">✓</span>' +
+              '<span>' + escapeHtml(feat) + '</span>' +
+              '</li>';
+          }).join('');
+
+          return (
+            '<article class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-4 border ' + cardBorderClass + ' transition">' +
+              '<div>' +
+                '<div class="flex items-center justify-between gap-2 mb-3">' +
+                  '<span class="px-3 py-1 rounded-full text-xs font-extrabold border ' + pkg.carrierBadgeClass + '">' +
+                    escapeHtml(pkg.carrierLabel) +
+                  '</span>' +
+                  '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 text-[11px] font-bold">' +
+                    '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>មានស្តុក' +
+                  '</span>' +
+                '</div>' +
+                badgeHtml +
+                deviceBadgeHtml +
+                '<div class="flex items-baseline justify-between gap-2">' +
+                  '<h3 class="text-xl sm:text-2xl font-extrabold text-white">' + escapeHtml(pkg.duration) + '</h3>' +
+                  '<div class="text-2xl sm:text-3xl font-extrabold text-goldSoft num-tabular">' + escapeHtml(pkg.price) + '</div>' +
+                '</div>' +
+                '<ul class="mt-3.5 pt-3.5 border-t border-gold/15 space-y-2">' +
+                  featuresHtml +
+                '</ul>' +
+              '</div>' +
+              '<div class="pt-1">' +
+                '<button type="button" data-order-id="' + escapeHtml(pkg.id) + '" class="order-now-btn w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-ruby to-rubyDark text-white font-extrabold text-sm sm:text-base shadow-lg ruby-glow hover:opacity-95 active:scale-95 transition flex items-center justify-center gap-2">' +
+                  '<span>ទិញឥឡូវនេះ</span>' +
+                '</button>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        container.querySelectorAll('.order-now-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var pkgId = btn.getAttribute('data-order-id');
+            var found = PACKAGES.find(function (item) { return item.id === pkgId; });
+            if (found) openOrderModal(found);
+          });
+        });
+      }
+
+      document.querySelectorAll('.carrier-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          selectedCarrierFilter = tab.getAttribute('data-carrier');
+          document.querySelectorAll('.carrier-tab').forEach(function (btn) {
+            var active = btn.getAttribute('data-carrier') === selectedCarrierFilter;
+            btn.className = active
+              ? 'carrier-tab py-3 px-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-gradient-to-r from-ruby to-rubyDark text-white shadow-lg ruby-glow'
+              : 'carrier-tab py-3 px-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 text-emerald-100/80 hover:bg-gold/10';
+          });
+          renderPackages();
+        });
+      });
+
+      var orderModal = document.getElementById('orderModal');
+
+      function buildOrderSummaryText() {
+        if (!activeOrderPkg) return '';
+        var isSmart = activeOrderPkg.carrier === 'Smart';
+        var deviceText = isSmart ? 'Android (Android ប៉ុណ្ណោះ)' : selectedDevice;
+        var lines = [
+          'សួស្តី ' + SHOP_NAME + '! ខ្ញុំចង់បញ្ជាទិញកញ្ចប់ VPN៖',
+          '• ប្រព័ន្ធ៖ ' + activeOrderPkg.carrierLabel,
+          '• កញ្ចប់៖ ' + activeOrderPkg.duration,
+          '• តម្លៃ៖ ' + activeOrderPkg.price,
+          '• ឧបករណ៍៖ ' + deviceText
+        ];
+        if (activeOrderPkg.badge) {
+          lines.push('• ស្លាក៖ ' + activeOrderPkg.badge);
+        }
+        return lines.join('\n');
+      }
+
+      function syncDeviceButtonsState() {
+        var isSmart = Boolean(activeOrderPkg && activeOrderPkg.carrier === 'Smart');
+        var warningEl = document.getElementById('smartDeviceWarning');
+        if (isSmart) {
+          selectedDevice = 'Android';
+          if (warningEl) warningEl.classList.remove('hidden');
+        } else {
+          if (warningEl) warningEl.classList.add('hidden');
+        }
+
+        document.querySelectorAll('.device-btn').forEach(function (b) {
+          var dev = b.getAttribute('data-device');
+          var disabled = Boolean(isSmart && dev !== 'Android');
+          var active = dev === selectedDevice;
+          b.disabled = disabled;
+          if (disabled) {
+            b.className = 'device-btn py-2.5 px-2 rounded-xl text-xs font-extrabold border border-white/5 bg-[#071410]/60 text-emerald-200/30 opacity-45 cursor-not-allowed transition';
+          } else if (active) {
+            b.className = 'device-btn py-2.5 px-2 rounded-xl text-xs font-extrabold border border-gold bg-gold/25 text-goldSoft gold-glow transition';
+          } else {
+            b.className = 'device-btn py-2.5 px-2 rounded-xl text-xs font-extrabold border border-gold/20 bg-[#071410]/80 text-emerald-100 transition';
+          }
+        });
+      }
+
+      function updateTelegramOrderLink() {
+        var encodedText = encodeURIComponent(buildOrderSummaryText());
+        var btn = document.getElementById('confirmTelegramOrderBtn');
+        if (btn) {
+          btn.href = 'https://t.me/' + TELEGRAM_USERNAME + '?text=' + encodedText;
+        }
+      }
+
+      function openOrderModal(pkg) {
+        activeOrderPkg = pkg;
+        syncDeviceButtonsState();
+        var summaryEl = document.getElementById('orderSummaryCard');
+        if (summaryEl) {
+          summaryEl.innerHTML =
+            '<div class="flex items-center justify-between text-xs sm:text-sm">' +
+              '<span class="text-emerald-200/75">ប្រព័ន្ធបណ្ដាញ</span>' +
+              '<span class="font-extrabold text-white">' + escapeHtml(pkg.carrierLabel) + '</span>' +
+            '</div>' +
+            '<div class="flex items-center justify-between text-xs sm:text-sm">' +
+              '<span class="text-emerald-200/75">រយៈពេលកញ្ចប់</span>' +
+              '<span class="font-extrabold text-goldSoft">' + escapeHtml(pkg.duration) + '</span>' +
+            '</div>' +
+            (pkg.badge
+              ? '<div class="flex items-center justify-between text-xs sm:text-sm">' +
+                  '<span class="text-emerald-200/75">ស្លាកពិសេស</span>' +
+                  '<span class="font-extrabold text-rose-300">' + escapeHtml(pkg.badge) + '</span>' +
+                '</div>'
+              : '') +
+            '<div class="flex items-center justify-between text-sm sm:text-base pt-2 border-t border-gold/15">' +
+              '<span class="text-emerald-50 font-bold">តម្លៃត្រូវបង់</span>' +
+              '<span class="font-extrabold text-gold text-xl num-tabular">' + escapeHtml(pkg.price) + '</span>' +
+            '</div>';
+        }
+        updateTelegramOrderLink();
+        orderModal.classList.remove('hidden');
+        orderModal.classList.add('flex');
+        orderModal.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeOrderModal() {
+        orderModal.classList.add('hidden');
+        orderModal.classList.remove('flex');
+        orderModal.setAttribute('aria-hidden', 'true');
+      }
+
+      document.getElementById('closeOrderModalBtn').addEventListener('click', closeOrderModal);
+      orderModal.addEventListener('click', function (e) {
+        if (e.target === orderModal) closeOrderModal();
+      });
+
+      document.querySelectorAll('.device-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (btn.disabled) return;
+          if (activeOrderPkg && activeOrderPkg.carrier === 'Smart' && btn.getAttribute('data-device') !== 'Android') {
+            return;
+          }
+          selectedDevice = btn.getAttribute('data-device');
+          syncDeviceButtonsState();
+          updateTelegramOrderLink();
+        });
+      });
+
+      document.getElementById('copyOrderDetailsBtn').addEventListener('click', function () {
+        copyToClipboard(buildOrderSummaryText(), '✓ បានចម្លងព័ត៌មានបញ្ជាទិញរួចរាល់');
+      });
+
+      // Attach Welcome Modal close listeners
+      var tgGroupModal = document.getElementById('tgGroupModal');
+      var closeXBtn = document.getElementById('closeTgGroupModalX');
+      var dismissBtn = document.getElementById('dismissTgGroupBtn');
+      if (closeXBtn) closeXBtn.addEventListener('click', window.closeWelcomeModal);
+      if (dismissBtn) dismissBtn.addEventListener('click', window.closeWelcomeModal);
+      if (tgGroupModal) {
+        tgGroupModal.addEventListener('click', function (e) {
+          if (e.target === tgGroupModal) window.closeWelcomeModal();
+        });
+      }
+
+      // Initial render
+      renderPackages();
+
+      // Anti-zoom protection (without interfering with buttons/links)
+      document.addEventListener('touchstart', function (e) {
+        if (e.touches && e.touches.length > 1) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      document.addEventListener('touchmove', function (e) {
+        if (e.touches && e.touches.length > 1) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      var lastTouchEnd = 0;
+      document.addEventListener('touchend', function (e) {
+        if (e.target.closest('button, a, input, select, textarea, .modal-card')) return;
+        var now = Date.now();
+        if (now - lastTouchEnd <= 300) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+
+      document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+      document.addEventListener('gesturechange', function (e) { e.preventDefault(); });
+      document.addEventListener('gestureend', function (e) { e.preventDefault(); });
+
+      document.addEventListener('wheel', function (e) {
+        if (e.ctrlKey) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      document.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '=' || e.key === '0')) {
+          e.preventDefault();
+        }
+      });
+
+      // Lightweight 60fps Falling Snow Canvas
+      var canvas = document.getElementById('snowCanvas');
+      var ctx = canvas ? canvas.getContext('2d') : null;
+      var flakes = [];
+      var width = 0;
+      var height = 0;
+
+      function resizeCanvas() {
+        if (!canvas) return;
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+
+      function initFlakes() {
+        flakes = [];
+        var count = Math.min(55, Math.max(28, Math.floor(window.innerWidth / 14)));
+        for (var i = 0; i < count; i++) {
+          flakes.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 2.4 + 0.9,
+            d: Math.random() * 1.1 + 0.45,
+            drift: Math.random() * 0.6 - 0.3,
+            alpha: Math.random() * 0.55 + 0.25
+          });
+        }
+      }
+
+      function drawSnow() {
+        if (!ctx) return;
+        ctx.clearRect(0, 0, width, height);
+        for (var i = 0; i < flakes.length; i++) {
+          var f = flakes[i];
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 250, 240, ' + f.alpha + ')';
+          ctx.fill();
+
+          f.y += f.d;
+          f.x += f.drift + Math.sin(f.y * 0.015) * 0.25;
+
+          if (f.y > height + 5) {
+            f.y = -5;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width + 5) {
+            f.x = -5;
+          } else if (f.x < -5) {
+            f.x = width + 5;
+          }
+        }
+        window.requestAnimationFrame(drawSnow);
+      }
+
+      window.addEventListener('resize', function () {
+        resizeCanvas();
+        initFlakes();
+      });
+
+      window.onload = function () {
+        resizeCanvas();
+        initFlakes();
+        drawSnow();
+      };
+    })();
+  </script>
+</body>
+</html>
